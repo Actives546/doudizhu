@@ -21,14 +21,14 @@
     top: 0;
     left: 0;
     right: 0;
-    padding: 10px 20px;
+    padding: 15px 20px;
     text-align: center;
     z-index: 10;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
 }
 
 #title-header {
-    margin-bottom: 8px;
+    margin-bottom: 15px;
 }
 
 #game-title h1 {
@@ -36,14 +36,16 @@
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
     font-size: 2rem;
     margin: 0;
+    padding: 5px 0;
 }
 
 #status-row {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 30px;
+    gap: 40px;
     flex-wrap: wrap;
+    padding-top: 5px;
 }
 
 #game-status {
@@ -156,9 +158,9 @@
 /* 玩家信息样式 */
 .player-info {
     background-color: rgba(0, 0, 0, 0.6);
-    padding: 10px 20px;
-    border-radius: 10px;
-    margin-bottom: 10px;
+    padding: 12px 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
     text-align: center;
 }
 
@@ -252,7 +254,7 @@
 /* 玩家2的特殊布局 - 横向排列 */
 #player2 .player-info {
     margin-bottom: 0;
-    margin-right: 10px;
+    margin-right: 20px;
     min-width: 120px;
     display: flex;
     flex-direction: column;
@@ -293,13 +295,10 @@
     border-radius: 8px;
     box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
     position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 5px;
     cursor: pointer;
     transition: all 0.3s ease;
     border: 1px solid #ccc;
+    overflow: hidden;
 }
 
 /* 牌的背面样式 */
@@ -319,7 +318,80 @@
     opacity: 0.5;
 }
 
-/* 牌的正面内容样式 */
+/* 牌的正面内容样式 - 对称布局 */
+
+/* 左上角区域 */
+.card-corner-top-left {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+}
+
+/* 右下角区域（旋转180度） */
+.card-corner-bottom-right {
+    position: absolute;
+    bottom: 3px;
+    right: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    transform: rotate(180deg);
+}
+
+/* 角标值 */
+.card-corner-value {
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+/* 角标花色 */
+.card-corner-suit {
+    font-size: 0.9rem;
+    margin-top: -2px;
+}
+
+/* 中间大花色 */
+.card-center-suit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+}
+
+/* 大小王的特殊样式 */
+.card.joker-red .card-corner-value,
+.card.joker-red .card-corner-suit,
+.card.joker-red .card-center-suit {
+    color: #ff0000;
+}
+
+.card.joker-black .card-corner-value,
+.card.joker-black .card-corner-suit,
+.card.joker-black .card-center-suit {
+    color: #000;
+}
+
+/* 红色牌（红桃、方块） */
+.card.red .card-corner-value,
+.card.red .card-corner-suit,
+.card.red .card-center-suit {
+    color: #ff0000;
+}
+
+/* 黑色牌（黑桃、梅花） */
+.card.black .card-corner-value,
+.card.black .card-corner-suit,
+.card.black .card-center-suit {
+    color: #000;
+}
+
+/* 旧样式兼容 - 保留用于过渡 */
 .card-value {
     font-size: 1.2rem;
     font-weight: bold;
