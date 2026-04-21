@@ -46,6 +46,16 @@ $(document).ready(function() {
      * ============================================
      */
     
+    // 游戏配置
+    const GAME_CONFIG = {
+        // 出牌倒计时（秒）
+        PLAY_TIMEOUT: 30,
+        // 警告阈值（秒）
+        WARNING_THRESHOLD: 10,
+        // 危险阈值（秒）
+        DANGER_THRESHOLD: 5
+    };
+    
     const gameState = {
         // 游戏阶段：'idle' | 'dealing' | 'calling_landlord' | 'playing' | 'game_over'
         phase: 'idle',
@@ -85,7 +95,11 @@ $(document).ready(function() {
         selectedCards: [],
         
         // 游戏结束标志
-        isGameOver: false
+        isGameOver: false,
+        
+        // 倒计时相关
+        countdownTimer: null,
+        countdownValue: GAME_CONFIG.PLAY_TIMEOUT
     };
     
     /**
@@ -627,11 +641,26 @@ $(document).ready(function() {
      */
     function showPlayerCard(playerIndex, card, showBack) {
         return new Promise(resolve => {
+            // 根据不同玩家使用不同的动画类
+            let animClass = 'dealing';
+            if (playerIndex === 0) {
+                animClass = 'dealing-bottom'; // 从上方飞到底部（玩家0）
+            } else if (playerIndex === 1) {
+                animClass = 'dealing-top'; // 从下方飞到顶部（玩家1）
+            } else {
+                animClass = 'dealing-right'; // 从左方飞到右方（玩家2）
+            }
+            
             const cardHtml = showBack ? 
-                '<div class="card back dealing"></div>' : 
+                `<div class="card back ${animClass}"></div>` : 
                 card.toHTML(false);
             
             const $card = $(cardHtml);
+            
+            // 添加动画类（如果不是背面，需要手动添加）
+            if (!showBack) {
+                $card.addClass(animClass);
+            }
             
             if (playerIndex === 0) {
                 $('#my-cards').append($card);
@@ -895,6 +924,10 @@ $(document).ready(function() {
     function startPlaying() {
         if (gameState.phase !== 'playing' || gameState.isGameOver) return;
         
+        // 更新当前回合玩家信息高亮
+        $('.player-info').removeClass('current-turn');
+        $(`#player${gameState.currentPlayer} .player-info`).addClass('current-turn');
+        
         $('#current-player-info').text(`当前回合: 玩家${gameState.currentPlayer + 1}`);
         
         if (gameState.currentPlayer === 0) {
@@ -903,8 +936,13 @@ $(document).ready(function() {
             gameState.selectedCards = [];
             $('.card.selected').removeClass('selected');
             updateGameStatus('轮到你出牌，请选择要出的牌');
+            
+            // 启动倒计时
+            startCountdown();
         } else {
-            // 电脑出牌
+            // 电脑出牌 - 确保停止倒计时
+            stopCountdown();
+            
             updateGameStatus(`玩家${gameState.currentPlayer + 1}正在思考...`);
             setTimeout(() => {
                 aiPlay();
@@ -1221,18 +1259,41 @@ $(document).ready(function() {
             container.html('<div style="color: #aaa; font-size: 1.2rem;">不出</div>');
         } else {
             const player = gameState.players[playerIndex];
+            const playType = gameState.lastPlayType;
             
-            player.playedCards.forEach(card => {
+            // 确定特效类
+            let effectClass = 'playing-rotate'; // 默认使用带旋转的出牌动画
+            let specialEffectClass = '';
+            
+            if (playType) {
+                if (playType.type === CardType.ROCKET) {
+                    specialEffectClass = 'rocket-effect'; // 王炸特效
+                } else if (playType.type === CardType.BOMB) {
+                    specialEffectClass = 'bomb-effect'; // 炸弹特效
+                }
+            }
+            
+            player.playedCards.forEach((card, index) => {
                 const cardHtml = card.toHTML(false);
                 const $card = $(cardHtml);
-                $card.addClass('playing');
-                container.append($card);
                 
-                // 同时也在中心区域显示
-                const centerCardHtml = card.toHTML(false);
-                const $centerCard = $(centerCardHtml);
-                $centerCard.addClass('playing');
-                $('#center-played-cards').append($centerCard);
+                // 添加动画类（错开时间，形成连出效果）
+                setTimeout(() => {
+                    $card.addClass(effectClass);
+                    if (specialEffectClass) {
+                        $card.addClass(specialEffectClass);
+                    }
+                    container.append($card);
+                    
+                    // 同时也在中心区域显示
+                    const centerCardHtml = card.toHTML(false);
+                    const $centerCard = $(centerCardHtml);
+                    $centerCard.addClass(effectClass);
+                    if (specialEffectClass) {
+                        $centerCard.addClass(specialEffectClass);
+                    }
+                    $('#center-played-cards').append($centerCard);
+                }, index * 100); // 每张牌间隔100ms出现
             });
         }
     }
@@ -1243,6 +1304,12 @@ $(document).ready(function() {
     function endGame(winnerIndex) {
         gameState.isGameOver = true;
         gameState.phase = 'game_over';
+        
+        // 停止倒计时
+        stopCountdown();
+        
+        // 移除所有玩家高亮
+        $('.player-info').removeClass('current-turn');
         
         const isLandlordWin = winnerIndex === gameState.landlord;
         
@@ -1300,6 +1367,101 @@ $(document).ready(function() {
         setTimeout(() => {
             $message.removeClass('show');
         }, 2000);
+    }
+    
+    /**
+     * ============================================
+     * 倒计时相关函数
+     * ============================================
+     */
+    
+    /**
+     * 开始倒计时
+     */
+    function startCountdown() {
+        // 先停止之前的倒计时
+        stopCountdown();
+        
+        // 只有玩家自己出牌时才显示倒计时
+        if (gameState.currentPlayer !== 0 || gameState.phase !== 'playing' || gameState.isGameOver) {
+            return;
+        }
+        
+        gameState.countdownValue = GAME_CONFIG.PLAY_TIMEOUT;
+        updateCountdownDisplay();
+        
+        // 显示倒计时容器
+        $('#countdown-container').show();
+        
+        // 启动定时器
+        gameState.countdownTimer = setInterval(() => {
+            gameState.countdownValue--;
+            updateCountdownDisplay();
+            
+            // 检查是否超时
+            if (gameState.countdownValue <= 0) {
+                handleCountdownTimeout();
+            }
+        }, 1000);
+    }
+    
+    /**
+     * 停止倒计时
+     */
+    function stopCountdown() {
+        if (gameState.countdownTimer) {
+            clearInterval(gameState.countdownTimer);
+            gameState.countdownTimer = null;
+        }
+        $('#countdown-container').hide();
+        $('#countdown-container').removeClass('warning danger');
+    }
+    
+    /**
+     * 更新倒计时显示
+     */
+    function updateCountdownDisplay() {
+        const $container = $('#countdown-container');
+        const $value = $('#countdown-value');
+        
+        $value.text(gameState.countdownValue);
+        
+        // 更新样式状态
+        $container.removeClass('warning danger');
+        
+        if (gameState.countdownValue <= GAME_CONFIG.DANGER_THRESHOLD) {
+            $container.addClass('danger');
+        } else if (gameState.countdownValue <= GAME_CONFIG.WARNING_THRESHOLD) {
+            $container.addClass('warning');
+        }
+    }
+    
+    /**
+     * 处理倒计时超时
+     */
+    function handleCountdownTimeout() {
+        stopCountdown();
+        
+        if (gameState.lastPlayer === -1) {
+            // 必须出牌时超时 - 尝试使用提示功能
+            const player = gameState.players[0];
+            let hintCards = aiFindFreePlay(player.cards);
+            
+            if (hintCards.length > 0) {
+                showMessage('超时！自动出牌');
+                executePlay(0, hintCards);
+            } else {
+                // 如果没有可出的牌（理论上不会发生），出最小的单张
+                if (player.cards.length > 0) {
+                    const sortedCards = [...player.cards].sort((a, b) => a.value - b.value);
+                    executePlay(0, [sortedCards[0]]);
+                }
+            }
+        } else {
+            // 可以不出时超时 - 选择不出
+            showMessage('超时！自动选择不出');
+            $('#btn-pass').click();
+        }
     }
     
     /**
@@ -1378,6 +1540,9 @@ $(document).ready(function() {
             return;
         }
         
+        // 停止倒计时
+        stopCountdown();
+        
         // 执行出牌
         executePlay(0, [...gameState.selectedCards]);
         
@@ -1394,6 +1559,9 @@ $(document).ready(function() {
             showMessage('你必须先出牌！');
             return;
         }
+        
+        // 停止倒计时
+        stopCountdown();
         
         showMessage('你不出');
         
@@ -1460,6 +1628,12 @@ $(document).ready(function() {
     
     // 重新开始按钮
     $('#btn-restart').on('click', function() {
+        // 停止倒计时
+        stopCountdown();
+        
+        // 移除所有玩家高亮
+        $('.player-info').removeClass('current-turn');
+        
         // 重置所有状态
         gameState.phase = 'idle';
         gameState.currentPlayer = 0;

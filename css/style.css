@@ -18,27 +18,93 @@
 /* 游戏标题区域 */
 #game-title {
     position: absolute;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 20px;
     text-align: center;
     z-index: 10;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent);
+}
+
+#title-header {
+    margin-bottom: 8px;
 }
 
 #game-title h1 {
     color: #ffd700;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
     font-size: 2rem;
-    margin-bottom: 5px;
+    margin: 0;
+}
+
+#status-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap;
 }
 
 #game-status {
     color: #fff;
     font-size: 1rem;
     background-color: rgba(0, 0, 0, 0.3);
-    padding: 5px 15px;
+    padding: 6px 20px;
     border-radius: 20px;
     display: inline-block;
+    white-space: nowrap;
+}
+
+/* 倒计时容器 */
+#countdown-container {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background-color: rgba(255, 69, 58, 0.8);
+    padding: 6px 15px;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(255, 69, 58, 0.5);
+}
+
+#countdown-label {
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+#countdown-value {
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: bold;
+    min-width: 30px;
+    text-align: center;
+}
+
+#countdown-unit {
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+/* 倒计时警告状态 */
+#countdown-container.warning {
+    background-color: rgba(255, 149, 0, 0.9);
+    animation: pulse 0.5s infinite alternate;
+}
+
+#countdown-container.danger {
+    background-color: rgba(255, 59, 48, 0.95);
+    animation: pulse 0.3s infinite alternate;
+}
+
+@keyframes pulse {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.05);
+    }
 }
 
 /* 牌桌区域 */
@@ -151,28 +217,66 @@
     transform: translate(-50%, -50%);
     text-align: center;
     z-index: 3;
+    padding: 20px;
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 20px;
 }
 
 #current-player-info {
     color: #fff;
-    font-size: 1.1rem;
-    margin-bottom: 10px;
-    background-color: rgba(0, 0, 0, 0.5);
-    padding: 5px 15px;
-    border-radius: 10px;
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    background-color: rgba(0, 0, 0, 0.6);
+    padding: 10px 25px;
+    border-radius: 15px;
+    font-weight: bold;
+    border: 2px solid rgba(255, 215, 0, 0.3);
 }
 
 /* 玩家具体位置布局 */
 #player1 {
-    top: 20px;
+    top: 80px;
     left: 50%;
     transform: translateX(-50%);
 }
 
 #player2 {
-    right: 20px;
+    right: 10px;
     top: 50%;
     transform: translateY(-50%);
+    flex-direction: row-reverse;
+    align-items: stretch;
+    max-width: 180px;
+}
+
+/* 玩家2的特殊布局 - 横向排列 */
+#player2 .player-info {
+    margin-bottom: 0;
+    margin-right: 10px;
+    min-width: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#player2 .player-cards {
+    height: 280px;
+    width: 70px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+#player2 .play-area {
+    min-height: 100px;
+    min-width: 200px;
+    position: absolute;
+    right: 100px;
+    top: 50%;
+    transform: translateY(-50%);
+    justify-content: flex-start;
 }
 
 #player0 {
@@ -301,84 +405,129 @@
     z-index: 10;
 }
 
-/* 按钮样式 */
+/* 按钮样式 - 统一风格 */
 .game-btn {
-    padding: 12px 30px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    border: none;
-    border-radius: 25px;
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 2px solid;
+    border-radius: 30px;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-    text-transform: uppercase;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    text-transform: none;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.5px;
 }
 
-/* 开始按钮 */
+.game-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s ease;
+}
+
+.game-btn:hover::before {
+    left: 100%;
+}
+
+.game-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.game-btn:active {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* 开始按钮 - 金色主题 */
 #btn-start {
-    background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
-    color: #000;
+    background: linear-gradient(135deg, #ffd700 0%, #ffb347 50%, #ff8c00 100%);
+    color: #1a1a1a;
+    border-color: #daa520;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
 }
 
 #btn-start:hover {
-    background: linear-gradient(135deg, #ffed4a 0%, #ffa500 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(135deg, #ffed4a 0%, #ffcc66 50%, #ffa500 100%);
+    border-color: #ffd700;
+    box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
 }
 
-/* 抢地主按钮 */
+/* 叫地主按钮 - 红色主题 */
 #btn-call-landlord {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 50%, #e0443e 100%);
     color: #fff;
+    border-color: #c0392b;
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
 }
 
 #btn-call-landlord:hover {
-    background: linear-gradient(135deg, #ff8a8a 0%, #ff6666 100%);
-    transform: translateY(-2px);
+    background: linear-gradient(135deg, #ff8a8a 0%, #ff6b6b 50%, #ee5a52 100%);
+    border-color: #e74c3c;
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.5);
 }
 
-/* 不抢按钮 */
+/* 不抢/不出按钮 - 灰色主题 */
 #btn-no-call, #btn-pass {
-    background: linear-gradient(135deg, #747474 0%, #555555 100%);
+    background: linear-gradient(135deg, #7f8c8d 0%, #6c7a7b 50%, #5a6768 100%);
     color: #fff;
+    border-color: #4a5568;
+    box-shadow: 0 4px 15px rgba(127, 140, 141, 0.4);
 }
 
 #btn-no-call:hover, #btn-pass:hover {
-    background: linear-gradient(135deg, #888888 0%, #666666 100%);
-    transform: translateY(-2px);
+    background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 50%, #6c7a7b 100%);
+    border-color: #5a6768;
+    box-shadow: 0 8px 25px rgba(127, 140, 141, 0.5);
 }
 
-/* 出牌按钮 */
+/* 出牌按钮 - 绿色主题 */
 #btn-play {
-    background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+    background: linear-gradient(135deg, #4ecdc4 0%, #44b8a8 50%, #3aa898 100%);
     color: #fff;
+    border-color: #2d9a8a;
+    box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
 }
 
 #btn-play:hover {
-    background: linear-gradient(135deg, #5ee7df 0%, #55b9a0 100%);
-    transform: translateY(-2px);
+    background: linear-gradient(135deg, #5ee7df 0%, #4ecdc4 50%, #44b8a8 100%);
+    border-color: #4ecdc4;
+    box-shadow: 0 8px 25px rgba(78, 205, 196, 0.5);
 }
 
-/* 提示按钮 */
+/* 提示按钮 - 紫色主题 */
 #btn-hint {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    background: linear-gradient(135deg, #a29bfe 0%, #8c7ae6 50%, #7a6cd3 100%);
     color: #fff;
+    border-color: #6c5ce7;
+    box-shadow: 0 4px 15px rgba(162, 155, 254, 0.4);
 }
 
 #btn-hint:hover {
-    background: linear-gradient(135deg, #f6b9ff 0%, #ff7a8a 100%);
-    transform: translateY(-2px);
+    background: linear-gradient(135deg, #beb9ff 0%, #a29bfe 50%, #8c7ae6 100%);
+    border-color: #8c7ae6;
+    box-shadow: 0 8px 25px rgba(162, 155, 254, 0.5);
 }
 
-/* 重新开始按钮 */
+/* 重新开始按钮 - 蓝色主题 */
 #btn-restart {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #74b9ff 0%, #5aa0e5 50%, #4080c4 100%);
     color: #fff;
+    border-color: #0984e3;
+    box-shadow: 0 4px 15px rgba(116, 185, 255, 0.4);
 }
 
 #btn-restart:hover {
-    background: linear-gradient(135deg, #8593ff 0%, #916bbf 100%);
-    transform: translateY(-2px);
+    background: linear-gradient(135deg, #9ecfff 0%, #74b9ff 50%, #5aa0e5 100%);
+    border-color: #74b9ff;
+    box-shadow: 0 8px 25px rgba(116, 185, 255, 0.5);
 }
 
 /* 按钮禁用状态 */
@@ -420,36 +569,242 @@
     transform: scale(1);
 }
 
-/* 发牌动画 */
+/* 发牌动画 - 从中心顶部飞出 */
 @keyframes dealCard {
-    from {
-        transform: translateY(-100vh) scale(0.5);
+    0% {
+        transform: translateY(-100vh) translateX(0) scale(0.3) rotate(-10deg);
         opacity: 0;
     }
-    to {
-        transform: translateY(0) scale(1);
+    60% {
+        transform: translateY(10vh) translateX(0) scale(1.1) rotate(5deg);
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(0) scale(1) rotate(0deg);
         opacity: 1;
     }
 }
 
 .card.dealing {
-    animation: dealCard 0.3s ease-out;
+    animation: dealCard 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* 出牌动画 */
-@keyframes playCard {
-    from {
-        transform: scale(0.5);
+/* 发牌动画 - 针对不同玩家的不同方向 */
+@keyframes dealCardToBottom {
+    0% {
+        transform: translateY(-80vh) scale(0.3) rotate(-15deg);
         opacity: 0;
     }
-    to {
-        transform: scale(1);
+    70% {
+        transform: translateY(20vh) scale(1.05) rotate(5deg);
+        opacity: 0.9;
+    }
+    100% {
+        transform: translateY(0) scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+@keyframes dealCardToTop {
+    0% {
+        transform: translateY(80vh) scale(0.3) rotate(15deg);
+        opacity: 0;
+    }
+    70% {
+        transform: translateY(-10vh) scale(1.05) rotate(-5deg);
+        opacity: 0.9;
+    }
+    100% {
+        transform: translateY(0) scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+@keyframes dealCardToRight {
+    0% {
+        transform: translateX(-100vh) scale(0.3) rotate(-20deg);
+        opacity: 0;
+    }
+    70% {
+        transform: translateX(10vw) scale(1.05) rotate(10deg);
+        opacity: 0.9;
+    }
+    100% {
+        transform: translateX(0) scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+.card.dealing-bottom {
+    animation: dealCardToBottom 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card.dealing-top {
+    animation: dealCardToTop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card.dealing-right {
+    animation: dealCardToRight 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 出牌动画 - 从手牌移动到出牌区 */
+@keyframes playCard {
+    0% {
+        transform: scale(0.3) translateY(-50px);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2) translateY(-20px);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1) translateY(0);
         opacity: 1;
     }
 }
 
 .card.playing {
-    animation: playCard 0.3s ease-out;
+    animation: playCard 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 出牌动画 - 带有旋转效果 */
+@keyframes playCardWithRotate {
+    0% {
+        transform: scale(0.3) rotate(-15deg);
+        opacity: 0;
+    }
+    60% {
+        transform: scale(1.15) rotate(5deg);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+.card.playing-rotate {
+    animation: playCardWithRotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 底牌翻转动画 */
+@keyframes flipCard {
+    0% {
+        transform: rotateY(0deg);
+    }
+    50% {
+        transform: rotateY(90deg);
+    }
+    100% {
+        transform: rotateY(0deg);
+    }
+}
+
+.card.flipping {
+    animation: flipCard 0.6s ease-in-out;
+}
+
+/* 牌选中时的动画 */
+@keyframes cardSelected {
+    0% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-35px);
+    }
+    100% {
+        transform: translateY(-30px);
+    }
+}
+
+#my-cards .card.selected {
+    animation: cardSelected 0.3s ease-out forwards;
+}
+
+/* 牌移除动画 */
+@keyframes cardRemove {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0.5) translateY(-50px);
+        opacity: 0;
+    }
+}
+
+.card.removing {
+    animation: cardRemove 0.3s ease-in forwards;
+}
+
+/* 炸弹特效 */
+@keyframes bombEffect {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(255, 215, 0, 0);
+    }
+    30% {
+        transform: scale(1.2);
+        box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 107, 107, 0.5);
+    }
+    60% {
+        transform: scale(1.3);
+        box-shadow: 0 0 50px rgba(255, 215, 0, 1), 0 0 100px rgba(255, 107, 107, 0.8);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(255, 215, 0, 0);
+    }
+}
+
+.card.bomb-effect {
+    animation: bombEffect 0.8s ease-out;
+}
+
+/* 王炸特效 */
+@keyframes rocketEffect {
+    0% {
+        transform: scale(1) rotate(0deg);
+        box-shadow: 0 0 0 rgba(255, 59, 48, 0);
+    }
+    25% {
+        transform: scale(1.1) rotate(-5deg);
+        box-shadow: 0 0 40px rgba(255, 59, 48, 0.8), 0 0 80px rgba(255, 149, 0, 0.6);
+    }
+    50% {
+        transform: scale(1.3) rotate(5deg);
+        box-shadow: 0 0 80px rgba(255, 59, 48, 1), 0 0 150px rgba(255, 149, 0, 0.8);
+    }
+    75% {
+        transform: scale(1.2) rotate(-3deg);
+        box-shadow: 0 0 60px rgba(255, 59, 48, 0.9), 0 0 120px rgba(255, 149, 0, 0.7);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        box-shadow: 0 0 0 rgba(255, 59, 48, 0);
+    }
+}
+
+.card.rocket-effect {
+    animation: rocketEffect 1s ease-out;
+}
+
+/* 玩家回合高亮效果 */
+@keyframes playerTurnHighlight {
+    0% {
+        box-shadow: 0 0 0 rgba(255, 215, 0, 0);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.4);
+    }
+    100% {
+        box-shadow: 0 0 0 rgba(255, 215, 0, 0);
+    }
+}
+
+.player-info.current-turn {
+    animation: playerTurnHighlight 1s infinite;
+    border: 2px solid #ffd700 !important;
 }
 
 /* 地主标识样式 */
