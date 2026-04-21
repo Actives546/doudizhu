@@ -14,8 +14,17 @@
     <div id="game-container">
         <!-- 游戏标题 -->
         <div id="game-title">
-            <h1>斗地主游戏</h1>
-            <div id="game-status">准备开始游戏</div>
+            <div id="title-header">
+                <h1>斗地主游戏</h1>
+            </div>
+            <div id="status-row">
+                <div id="game-status">准备开始游戏</div>
+                <div id="countdown-container" style="display: none;">
+                    <span id="countdown-label">倒计时:</span>
+                    <span id="countdown-value">30</span>
+                    <span id="countdown-unit">秒</span>
+                </div>
+            </div>
         </div>
         
         <!-- 牌桌区域 -->
