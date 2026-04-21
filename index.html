@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网页版斗地主游戏</title>
+    <!-- jQuery CDN 引用 -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- 引入自定义样式文件 -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 游戏主容器 -->
+    <div id="game-container">
+        <!-- 游戏标题 -->
+        <div id="game-title">
+            <h1>斗地主游戏</h1>
+            <div id="game-status">准备开始游戏</div>
+        </div>
+        
+        <!-- 牌桌区域 -->
+        <div id="game-table">
+            <!-- 底牌区域 -->
+            <div id="dipai-area">
+                <h3>底牌</h3>
+                <div id="dipai-cards" class="card-container">
+                    <!-- 底牌将通过 JS 动态添加 -->
+                </div>
+            </div>
+            
+            <!-- 上方玩家 (电脑1) -->
+            <div id="player1" class="player-area">
+                <div class="player-info">
+                    <div class="player-name">玩家1 (电脑)</div>
+                    <div class="player-cards-count">剩余牌: 17</div>
+                    <div class="player-role"></div>
+                </div>
+                <div class="player-cards card-container">
+                    <!-- 玩家1的牌将通过 JS 动态添加 -->
+                </div>
+                <div class="play-area">
+                    <div class="played-cards card-container">
+                        <!-- 玩家1已出的牌将通过 JS 动态添加 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧玩家 (电脑2) -->
+            <div id="player2" class="player-area">
+                <div class="player-info">
+                    <div class="player-name">玩家2 (电脑)</div>
+                    <div class="player-cards-count">剩余牌: 17</div>
+                    <div class="player-role"></div>
+                </div>
+                <div class="player-cards card-container">
+                    <!-- 玩家2的牌将通过 JS 动态添加 -->
+                </div>
+                <div class="play-area">
+                    <div class="played-cards card-container">
+                        <!-- 玩家2已出的牌将通过 JS 动态添加 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 中间出牌区域 -->
+            <div id="center-play-area">
+                <div id="current-player-info"></div>
+                <div id="center-played-cards" class="card-container">
+                    <!-- 中心已出的牌将通过 JS 动态添加 -->
+                </div>
+            </div>
+            
+            <!-- 下方玩家 (用户) -->
+            <div id="player0" class="player-area">
+                <div class="player-info">
+                    <div class="player-name">我</div>
+                    <div class="player-cards-count">剩余牌: 17</div>
+                    <div class="player-role"></div>
+                </div>
+                <div class="play-area">
+                    <div class="played-cards card-container">
+                        <!-- 玩家0已出的牌将通过 JS 动态添加 -->
+                    </div>
+                </div>
+                <div class="player-cards card-container" id="my-cards">
+                    <!-- 玩家0的牌将通过 JS 动态添加 -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 控制按钮区域 -->
+        <div id="control-buttons">
+            <button id="btn-start" class="game-btn">开始游戏</button>
+            <button id="btn-call-landlord" class="game-btn" style="display: none;">叫地主</button>
+            <button id="btn-no-call" class="game-btn" style="display: none;">不叫</button>
+            <button id="btn-play" class="game-btn" style="display: none;">出牌</button>
+            <button id="btn-pass" class="game-btn" style="display: none;">不出</button>
+            <button id="btn-hint" class="game-btn" style="display: none;">提示</button>
+            <button id="btn-restart" class="game-btn" style="display: none;">重新开始</button>
+        </div>
+        
+        <!-- 消息提示区域 -->
+        <div id="message-box">
+            <div id="message-content"></div>
+        </div>
+    </div>
+    
+    <!-- 引入自定义 JavaScript 文件 -->
+    <script src="js/game.js"></script>
+</body>
+</html>

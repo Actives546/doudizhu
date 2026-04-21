@@ -1,0 +1,512 @@
+/* 基础样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+}
+
+/* 游戏主容器 */
+#game-container {
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(135deg, #0b3d0b 0%, #1a5c1a 50%, #0d4d0d 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+/* 游戏标题区域 */
+#game-title {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 10;
+}
+
+#game-title h1 {
+    color: #ffd700;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    font-size: 2rem;
+    margin-bottom: 5px;
+}
+
+#game-status {
+    color: #fff;
+    font-size: 1rem;
+    background-color: rgba(0, 0, 0, 0.3);
+    padding: 5px 15px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+/* 牌桌区域 */
+#game-table {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background: 
+        radial-gradient(ellipse at center, #1a6b1a 0%, #0f4f0f 70%, #083a08 100%);
+    border-radius: 50px;
+    box-shadow: 
+        inset 0 0 50px rgba(0, 0, 0, 0.3),
+        0 0 30px rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* 底牌区域 */
+#dipai-area {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 5;
+}
+
+#dipai-area h3 {
+    color: #ffd700;
+    margin-bottom: 10px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+#dipai-cards {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+}
+
+/* 玩家区域通用样式 */
+.player-area {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+}
+
+/* 玩家信息样式 */
+.player-info {
+    background-color: rgba(0, 0, 0, 0.6);
+    padding: 10px 20px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.player-name {
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.player-cards-count {
+    color: #ffd700;
+    font-size: 0.9rem;
+}
+
+.player-role {
+    color: #ff6b6b;
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin-top: 5px;
+    height: 20px;
+}
+
+.player-role.landlord {
+    color: #ffd700;
+}
+
+/* 玩家牌容器 */
+.player-cards {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 出牌区域 */
+.play-area {
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.played-cards {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 中间出牌区域 */
+#center-play-area {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 3;
+}
+
+#current-player-info {
+    color: #fff;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 5px 15px;
+    border-radius: 10px;
+}
+
+/* 玩家具体位置布局 */
+#player1 {
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+#player2 {
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+#player0 {
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* 牌的样式 */
+.card {
+    width: 70px;
+    height: 100px;
+    background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+    border-radius: 8px;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid #ccc;
+}
+
+/* 牌的背面样式 */
+.card.back {
+    background: linear-gradient(135deg, #1a5c1a 0%, #0d4d0d 100%);
+    border: 2px solid #ffd700;
+}
+
+.card.back::before {
+    content: "♠";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3rem;
+    color: #ffd700;
+    opacity: 0.5;
+}
+
+/* 牌的正面内容样式 */
+.card-value {
+    font-size: 1.2rem;
+    font-weight: bold;
+    width: 100%;
+    text-align: left;
+}
+
+.card-suit {
+    font-size: 1.5rem;
+    text-align: center;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-value-bottom {
+    font-size: 1.2rem;
+    font-weight: bold;
+    width: 100%;
+    text-align: right;
+    transform: rotate(180deg);
+}
+
+/* 红色牌（红桃、方块） */
+.card.red .card-value,
+.card.red .card-suit,
+.card.red .card-value-bottom {
+    color: #ff0000;
+}
+
+/* 黑色牌（黑桃、梅花） */
+.card.black .card-value,
+.card.black .card-suit,
+.card.black .card-value-bottom {
+    color: #000;
+}
+
+/* 大小王样式 */
+.card.joker-red .card-value,
+.card.joker-red .card-suit,
+.card.joker-red .card-value-bottom {
+    color: #ff0000;
+    font-size: 1.5rem;
+}
+
+.card.joker-black .card-value,
+.card.joker-black .card-suit,
+.card.joker-black .card-value-bottom {
+    color: #000;
+    font-size: 1.5rem;
+}
+
+/* 手牌悬停效果 */
+#my-cards .card:hover {
+    transform: translateY(-20px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+    z-index: 100;
+}
+
+/* 手牌选中效果 */
+#my-cards .card.selected {
+    transform: translateY(-30px);
+    box-shadow: 0 15px 25px rgba(0, 0, 0, 0.5);
+    border: 3px solid #ffd700;
+    z-index: 101;
+}
+
+/* 电脑玩家牌的重叠效果 */
+#player1 .player-cards .card,
+#player2 .player-cards .card {
+    position: absolute;
+}
+
+/* 控制按钮区域 */
+#control-buttons {
+    position: absolute;
+    bottom: 220px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    z-index: 10;
+}
+
+/* 按钮样式 */
+.game-btn {
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    text-transform: uppercase;
+}
+
+/* 开始按钮 */
+#btn-start {
+    background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+    color: #000;
+}
+
+#btn-start:hover {
+    background: linear-gradient(135deg, #ffed4a 0%, #ffa500 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* 抢地主按钮 */
+#btn-call-landlord {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+    color: #fff;
+}
+
+#btn-call-landlord:hover {
+    background: linear-gradient(135deg, #ff8a8a 0%, #ff6666 100%);
+    transform: translateY(-2px);
+}
+
+/* 不抢按钮 */
+#btn-no-call, #btn-pass {
+    background: linear-gradient(135deg, #747474 0%, #555555 100%);
+    color: #fff;
+}
+
+#btn-no-call:hover, #btn-pass:hover {
+    background: linear-gradient(135deg, #888888 0%, #666666 100%);
+    transform: translateY(-2px);
+}
+
+/* 出牌按钮 */
+#btn-play {
+    background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+    color: #fff;
+}
+
+#btn-play:hover {
+    background: linear-gradient(135deg, #5ee7df 0%, #55b9a0 100%);
+    transform: translateY(-2px);
+}
+
+/* 提示按钮 */
+#btn-hint {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: #fff;
+}
+
+#btn-hint:hover {
+    background: linear-gradient(135deg, #f6b9ff 0%, #ff7a8a 100%);
+    transform: translateY(-2px);
+}
+
+/* 重新开始按钮 */
+#btn-restart {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+}
+
+#btn-restart:hover {
+    background: linear-gradient(135deg, #8593ff 0%, #916bbf 100%);
+    transform: translateY(-2px);
+}
+
+/* 按钮禁用状态 */
+.game-btn:disabled {
+    background: #999 !important;
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none !important;
+}
+
+/* 消息提示区域 */
+#message-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    pointer-events: none;
+}
+
+#message-content {
+    background-color: rgba(0, 0, 0, 0.8);
+    color: #ffd700;
+    padding: 20px 40px;
+    border-radius: 15px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.3s ease;
+    pointer-events: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border: 2px solid #ffd700;
+}
+
+#message-content.show {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* 发牌动画 */
+@keyframes dealCard {
+    from {
+        transform: translateY(-100vh) scale(0.5);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+.card.dealing {
+    animation: dealCard 0.3s ease-out;
+}
+
+/* 出牌动画 */
+@keyframes playCard {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.card.playing {
+    animation: playCard 0.3s ease-out;
+}
+
+/* 地主标识样式 */
+.landlord-badge {
+    background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+    color: #000;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    margin-left: 5px;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .card {
+        width: 60px;
+        height: 90px;
+    }
+    
+    .card-value, .card-value-bottom {
+        font-size: 1rem;
+    }
+    
+    .card-suit {
+        font-size: 1.2rem;
+    }
+    
+    .game-btn {
+        padding: 10px 20px;
+        font-size: 1rem;
+    }
+    
+    #game-title h1 {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .card {
+        width: 50px;
+        height: 75px;
+    }
+    
+    .card-value, .card-value-bottom {
+        font-size: 0.8rem;
+    }
+    
+    .card-suit {
+        font-size: 1rem;
+    }
+    
+    .game-btn {
+        padding: 8px 15px;
+        font-size: 0.9rem;
+    }
+    
+    #control-buttons {
+        gap: 10px;
+    }
+}
