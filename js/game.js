@@ -140,23 +140,41 @@ $(document).ready(function() {
                 extraClass = this.color;
             }
             
-            // 对于非王牌，上下角标
-            let topValue = this.displayValue;
-            let bottomValue = this.displayValue;
+            // 花色显示
             let suitDisplay = this.suit;
+            let valueDisplay = this.displayValue;
             
             // 特殊处理王
             if (this.isJoker) {
                 suitDisplay = '🃏';
-                topValue = this.displayValue;
-                bottomValue = this.displayValue;
+                // 对于王，用文字替代花色
+                return `
+                    <div class="card ${extraClass}" data-value="${this.value}" data-suit="${this.suit}">
+                        <div class="card-corner-top-left">
+                            <div class="card-corner-value">${valueDisplay.charAt(0)}</div>
+                            <div class="card-corner-suit">${suitDisplay}</div>
+                        </div>
+                        <div class="card-center-suit">${valueDisplay}</div>
+                        <div class="card-corner-bottom-right">
+                            <div class="card-corner-value">${valueDisplay.charAt(0)}</div>
+                            <div class="card-corner-suit">${suitDisplay}</div>
+                        </div>
+                    </div>
+                `;
             }
             
+            // 普通牌的对称布局
             return `
                 <div class="card ${extraClass}" data-value="${this.value}" data-suit="${this.suit}">
-                    <div class="card-value">${topValue}</div>
-                    <div class="card-suit">${suitDisplay}</div>
-                    <div class="card-value-bottom">${bottomValue}</div>
+                    <div class="card-corner-top-left">
+                        <div class="card-corner-value">${valueDisplay}</div>
+                        <div class="card-corner-suit">${suitDisplay}</div>
+                    </div>
+                    <div class="card-center-suit">${suitDisplay}</div>
+                    <div class="card-corner-bottom-right">
+                        <div class="card-corner-value">${valueDisplay}</div>
+                        <div class="card-corner-suit">${suitDisplay}</div>
+                    </div>
                 </div>
             `;
         }
