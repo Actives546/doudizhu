@@ -602,14 +602,13 @@ $(document).ready(function() {
         $('#dipai-cards').empty();
         $('#center-played-cards').empty();
         
-        // 隐藏底牌
+        // 显示底牌（快速显示）
         for (let i = 0; i < 3; i++) {
             const backCard = $('<div class="card back dealing"></div>');
             $('#dipai-cards').append(backCard);
-            await sleep(100);
         }
         
-        // 发牌给三个玩家
+        // 发牌给三个玩家（快速发牌）
         let dealIndex = 0;
         for (let i = 0; i < 51; i++) {
             const playerIndex = dealIndex % 3;
@@ -626,7 +625,7 @@ $(document).ready(function() {
             }
             
             dealIndex++;
-            await sleep(150);
+            await sleep(50);
         }
         
         // 底牌
@@ -687,7 +686,7 @@ $(document).ready(function() {
                 $(playerSelector).append($card);
             }
             
-            setTimeout(resolve, 50);
+            setTimeout(resolve, 10);
         });
     }
     
